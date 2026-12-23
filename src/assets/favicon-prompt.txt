@@ -1,0 +1,4 @@
+Built-in ImageGen
+Source: src/assets/hero-portrait.png
+
+Make a single square website favicon using the supplied portfolio portrait as the edit target. Preserve his exact identity, hairstyle, face, expression, skin tone, slight head angle, navy suit and original 3D illustrated finish. Tight centered close-up, complete head from hair to chin fills 82% of height with 4% space above hair, just a sliver of collar and shoulders at bottom. Use a solid full-bleed vivid tangerine #ff611f square background, a fine warm ivory sticker outline around his silhouette and crisp high-contrast facial features readable at 16px. No text, letters, logos, border, mockup, frame, rounded corners or extra elements.
