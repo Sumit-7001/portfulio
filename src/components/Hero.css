@@ -112,7 +112,7 @@
   flex-wrap: nowrap;
   gap: 0;
   width: max-content;
-  padding-block: clamp(27px, 2.4vw, 36px);
+  padding-block: clamp(10px, 0.9vw, 14px);
 }
 .ticker .stack li { white-space: nowrap; font-size: clamp(17px, 1.55vw, 23px) }
 .ticker .stack li::after {
