@@ -1,100 +1,68 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react'
+import { LuMenu, LuX } from 'react-icons/lu'
+import { Brand, Resume } from './Shared'
 
-const navLinks = [
-  { id: 'services', label: 'Skills' },
-  { id: 'experience', label: 'Journey' },
-  { id: 'portfolio', label: 'Projects' },
-  { id: 'testimonials', label: 'About' },
-  { id: 'contact', label: 'Contact' },
-];
+const links = [
+  ['hero', 'Home'], ['portfolio', 'Projects'], ['services', 'Skills'],
+  ['experience', 'Journey'], ['testimonials', 'About'], ['contact', 'Contact'],
+]
 
 export default function Header() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('hero')
+  const toggle = useRef(null)
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+    if (!open) return
+    function closeOutside(event) {
+      if (!event.target.closest('header')) setOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+    }
+  }, [open])
 
-      // Determine active section
-      const sections = navLinks.map(l => document.getElementById(l.id)).filter(Boolean);
-      let current = '';
-      for (const section of sections) {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= 200) {
-          current = section.id;
-        }
-      }
-      setActiveSection(current);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const handleNavClick = (e, id) => {
-    e.preventDefault();
-    setMenuOpen(false);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  useEffect(() => {
+    const sections = links.map(([id]) => document.getElementById(id))
+    function update() {
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      const current = sections.findLast(el => el.getBoundingClientRect().top < window.innerHeight * 0.35)
+      setActive(atEnd ? 'contact' : current?.id || 'hero')
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
 
   return (
-    <header className={`header${scrolled ? ' scrolled' : ''}`}>
-      <div className="header-inner">
-        <a
-          className="header-logo"
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        >
-          Sumit.
-        </a>
-
-        <nav className={`header-nav${menuOpen ? ' open' : ''}`}>
-          {navLinks.map((link) => (
-            <a
-              key={link.id}
-              href={`#${link.id}`}
-              className={activeSection === link.id ? 'active' : ''}
-              onClick={(e) => handleNavClick(e, link.id)}
-            >
-              {link.label}
-            </a>
-          ))}
+    <header onKeyDown={e => {
+      if (e.key === 'Escape' && open) {
+        setOpen(false)
+        toggle.current.focus()
+      }
+    }}>
+      <div className="wrap navbar" onClick={e => {
+        if (e.target.closest('a')) setOpen(false)
+      }}>
+        <Brand />
+        <button ref={toggle} type="button" className="menu" aria-label="Toggle navigation"
+          aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>
+          {open ? <LuX /> : <LuMenu />}
+        </button>
+        <nav id="navigation" className={open ? 'open' : ''} aria-label="Main">
+          {links.map(([id, label]) =>
+            <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{label}</a>
+          )}
         </nav>
-
-        <div className="header-right">
-          <span className="header-phone">+91 7001340696</span>
-          <a href="mailto:sahoosumit7001@gmail.com" className="header-call-btn" aria-label="Email me">
-            <img src="/images/gmail_icon.png" alt="Gmail" className="header-gmail-img" />
-          </a>
-          <a
-            href="/Sumit_Sahoo_GenAI_WebDeveloper_Resume.pdf"
-            download
-            className="header-resume-btn"
-            title="Download Resume"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Resume</span>
-          </a>
-          <button
-            className={`mobile-menu-btn${menuOpen ? ' open' : ''}`}
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
-          >
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-        </div>
+        <Resume />
       </div>
     </header>
-  );
+  )
 }

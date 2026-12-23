@@ -1,127 +1,42 @@
-import { useScrollAnimation } from '../hooks/useScrollAnimation';
-import avatar from '../assets/avatar.png';
+import { LuBrainCircuit, LuCodeXml, LuDatabase, LuWrench, LuNetwork, LuUsers } from 'react-icons/lu'
+import { Heading, Reveal } from './Shared'
 
-const technicalSkills = [
-  {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2a4 4 0 0 0-4 4c0 2 1 3 2 4l-3 8h10l-3-8c1-1 2-2 2-4a4 4 0 0 0-4-4z" />
-        <path d="M12 18v4" />
-        <path d="M8 22h8" />
-      </svg>
-    ),
-    color: 'teal',
-    title: 'Generative AI & ML',
-    desc: 'LLMs, LangChain, Prompt Engineering, Embeddings',
-  },
-  {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="16 18 22 12 16 6" />
-        <polyline points="8 6 2 12 8 18" />
-      </svg>
-    ),
-    color: 'orange',
-    title: 'Web Development',
-    desc: 'React.js, Node.js, HTML, CSS, JavaScript',
-  },
-  {
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <ellipse cx="12" cy="5" rx="9" ry="3" />
-        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-      </svg>
-    ),
-    color: 'yellow',
-    title: 'Programming & DSA',
-    desc: 'Python, C, JavaScript, Data Structures & Algorithms',
-  },
-];
-
-const tools = [
-  { name: 'Python', level: 90 },
-  { name: 'JavaScript', level: 80 },
-  { name: 'React.js', level: 75 },
-  { name: 'LangChain', level: 85 },
-  { name: 'MongoDB', level: 70 },
-  { name: 'Git/GitHub', level: 80 },
-];
+const skills = [
+  [LuBrainCircuit, 'Generative AI & ML', 'LangChain, LLM applications, prompt engineering and embeddings'],
+  [LuCodeXml, 'Programming', 'Python, C and JavaScript'],
+  [LuDatabase, 'Web & databases', 'React, Node.js, HTML, CSS, MongoDB and MySQL'],
+  [LuWrench, 'Tools & platforms', 'Git, GitHub, VS Code and Jupyter Notebook'],
+  [LuNetwork, 'CS fundamentals', 'Data structures, algorithms, object-oriented programming and operating systems'],
+  [LuUsers, 'Teamwork', 'Problem solving, analytical thinking, collaboration and communication'],
+]
+const tools = [['Python', 90], ['LangChain', 85], ['JavaScript', 80], ['Git / GitHub', 80], ['React', 75], ['MongoDB', 70]]
 
 export default function Services() {
-  const [cardsRef, cardsVisible] = useScrollAnimation();
-  const [contentRef, contentVisible] = useScrollAnimation();
-  const [barsRef, barsVisible] = useScrollAnimation({ threshold: 0.2 });
-
   return (
-    <section className="services" id="services">
-      <div className="container">
-        <div className="services-inner">
-          {/* Skill Cards */}
-          <div
-            ref={cardsRef}
-            className={`services-cards fade-up${cardsVisible ? ' visible' : ''}`}
-          >
-            {technicalSkills.map((s, i) => (
-              <div
-                key={s.title}
-                className={`service-card ${s.color}`}
-                style={{ transitionDelay: `${i * 0.1}s` }}
-              >
-                <div className={`service-icon ${s.color}`}>{s.icon}</div>
-                <div className="service-info">
-                  <h3>{s.title}</h3>
-                  <p>{s.desc}</p>
-                </div>
+    <section id="services" className="block tinted">
+      <div className="wrap">
+        <Heading label="Skills">My toolkit</Heading>
+        <div className="skill-layout">
+          <div className="skill-list">
+            {skills.map(([Icon, name, description], index) =>
+              <Reveal key={name} order={index % 3}>
+                <Icon aria-hidden="true" />
+                <h3>{name}</h3>
+                <p>{description}</p>
+              </Reveal>
+            )}
+          </div>
+          <Reveal className="levels">
+            <h3>Proficiency</h3>
+            {tools.map(([tool, level], index) =>
+              <div key={tool} style={{ '--order': index }}>
+                <div className="level-title">{tool}<span>{level}%</span></div>
+                <div className="track"><div style={{ width: level + '%' }} /></div>
               </div>
-            ))}
-
-            <div 
-              className="services-avatar-card"
-              style={{ transitionDelay: `${technicalSkills.length * 0.1}s` }}
-            >
-              <img src={avatar} alt="Developer Illustration" className="services-avatar-img" />
-            </div>
-          </div>
-
-          {/* Content */}
-          <div
-            ref={contentRef}
-            className={`services-content fade-up fade-up-delay-2${contentVisible ? ' visible' : ''}`}
-          >
-            <span className="section-label">What I Do</span>
-            <h2>Building Intelligent Systems &amp; Modern Web Apps</h2>
-            <p>
-              I specialize in combining the power of Generative AI with modern
-              web technologies. From AI chatbots using LangChain to full-stack
-              web applications — I build solutions that are both smart and beautiful.
-            </p>
-            <p>
-              My skill set spans Python, JavaScript, React.js, Node.js, databases
-              like MongoDB &amp; MySQL, and cutting-edge AI tools including LLMs,
-              embeddings, and prompt engineering.
-            </p>
-
-            {/* Animated Skill Bars */}
-            <div ref={barsRef} className="skill-bars">
-              {tools.map((tool) => (
-                <div key={tool.name} className="skill-bar-item">
-                  <div className="skill-bar-header">
-                    <span className="skill-bar-name">{tool.name}</span>
-                    <span className="skill-bar-percent">{tool.level}%</span>
-                  </div>
-                  <div className="skill-bar-track">
-                    <div
-                      className={`skill-bar-fill${barsVisible ? ' animate' : ''}`}
-                      style={{ width: barsVisible ? `${tool.level}%` : '0%' }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+            )}
+          </Reveal>
         </div>
       </div>
     </section>
-  );
+  )
 }

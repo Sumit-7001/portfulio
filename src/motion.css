@@ -1,0 +1,181 @@
+/* Decorations sit on top of the existing illustrations without shifting text. */
+.desk { position: relative; width: 100% }
+.desk svg { position: absolute; inset: 0; width: 100%; color: #99572f; pointer-events: none; opacity: .55 }
+.stats dd { display: flex; line-height: 1.15; font-variant-numeric: tabular-nums }
+.digit { height: 1.15em; overflow: hidden; text-align: center }
+.digit span { display: block }
+.digit [data-steps]::before { content: attr(data-steps); white-space: pre }
+.digit > span { transform: translateY(calc(1.15em - 100%)) }
+.contact-action { display: flex; align-items: center; gap: 5% }
+.contact-action .button { flex: none }
+.flight { width: min(43%, 260px); color: var(--accent); pointer-events: none }
+.plane { offset-distance: 100%; offset-anchor: 0 0 }
+.copied { color: #77e0a4 }
+
+@keyframes enter {
+  from { opacity: 0; translate: 0 20px }
+  to { opacity: 1; translate: 0 0 }
+}
+@keyframes expand { from { scale: 0 1 } }
+@keyframes trace { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes stamp {
+  from { scale: .35; opacity: 0 }
+  65% { scale: 1.08; opacity: 1 }
+  to { scale: 1 }
+}
+@keyframes flutter {
+  35% { rotate: -12deg }
+  70% { rotate: 7deg }
+}
+@keyframes pop-icon {
+  50% { translate: 0 -5px; scale: 1.13 }
+}
+@keyframes twinkle {
+  0%, 100% { scale: 1; rotate: 0deg }
+  50% { scale: .68; rotate: 12deg }
+}
+@keyframes signal {
+  0% { box-shadow: 0 0 0 0 #25ad6966 }
+  80%, 100% { box-shadow: 0 0 0 10px #25ad6900 }
+}
+@keyframes underline { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+@keyframes sunrise { from { scale: .6; opacity: 0 } }
+@keyframes drift { 50% { transform: translateY(-7px) } }
+@keyframes slide-down { from { opacity: 0; translate: 0 -12px } }
+@keyframes roll { from { transform: translateY(0) } }
+@keyframes steam {
+  0% { stroke-dashoffset: .55; opacity: 0 }
+  30%, 55% { opacity: 1 }
+  100% { stroke-dashoffset: -1; opacity: 0 }
+}
+@keyframes launch {
+  from { offset-distance: 0%; opacity: 0 }
+  10% { opacity: 1 }
+  to { offset-distance: 100% }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(.18,.82,.24,1);
+    --spring: cubic-bezier(.22,1.45,.48,1);
+  }
+
+  /* Scroll-linked reading progress. */
+  @supports (animation-timeline: scroll()) {
+    header::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      transform-origin: left;
+      background: var(--accent);
+      animation: expand linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+  .menu svg, .copied { animation: stamp .32s ease-out }
+  @media (max-width: 840px) {
+    nav.open { animation: slide-down .27s var(--ease-out) }
+    nav.open a { animation: enter .32s var(--ease-out) backwards }
+    nav.open a:nth-child(n+3) { animation-delay: 50ms }
+    nav.open a:nth-child(n+5) { animation-delay: 100ms }
+  }
+
+  /* Draw the hero in layers. Keep the name and primary action readable early. */
+  .intro-copy > * { animation: enter .58s var(--ease-out) backwards }
+  .intro-copy h1 { animation-delay: 55ms }
+  .role { animation-delay: 125ms }
+  .intro-text { animation-delay: 175ms }
+  .actions { animation-delay: 235ms }
+  .intro-links { animation-delay: 295ms }
+  .availability::before { animation: signal 2.8s .7s ease-out infinite }
+  h1 svg { animation: underline .52s .4s var(--ease-out) backwards }
+  .sun::before { animation: sunrise .78s var(--ease-out) backwards }
+  .sun img { animation: enter .72s .08s var(--ease-out) backwards }
+  .ink-line { stroke-dasharray: 1; animation: trace .65s .5s ease-in-out backwards }
+  .arrow-tip { animation-duration: .16s; animation-delay: 1.12s }
+  .twinkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: stamp .52s .6s backwards, twinkle 3.4s 1.2s ease-in-out infinite;
+  }
+  .sketch > path[transform] { animation: enter .55s .46s var(--ease-out) backwards }
+  .sticker { animation: stamp .58s .32s backwards, drift 5s ease-in-out infinite }
+  .python { animation-delay: .49s, -2.1s }
+
+  /* One-time entrances. Keyboard focus always wins over the animation. */
+  [data-revealed=false]:not(:focus-within) { opacity: 0 }
+  [data-revealed=true] {
+    animation: enter .58s var(--ease-out) var(--delay) backwards;
+  }
+  [data-revealed]:focus-within { animation-duration: 0s; animation-delay: 0s }
+  .section-title[data-revealed=true] .eyebrow::before {
+    transform-origin: left;
+    animation: expand .55s var(--ease-out) .18s backwards;
+  }
+  .section-title[data-revealed=true] h2 .accent {
+    display: inline-block;
+    animation: stamp .42s .35s backwards;
+  }
+  .levels[data-revealed=true] .track div {
+    transform-origin: left;
+    animation: expand .86s var(--ease-out) calc(180ms + var(--order) * 80ms) backwards;
+  }
+
+  /* Coffee on the desk, rolling digits and the flight into Contact. */
+  .desk[data-revealed=true] path {
+    stroke-dasharray: .55 1;
+    animation: steam 2.8s ease-in-out infinite;
+  }
+  .desk path:nth-child(2) { animation-delay: -.9s }
+  .desk path:nth-child(3) { animation-delay: -1.65s }
+  .stats[data-revealed=true] .digit > span {
+    animation: roll 1s var(--ease-out) calc(.15s + var(--order) * 65ms) backwards;
+  }
+  .contact-action[data-revealed=true] .plane,
+  .contact-action[data-revealed=true] mask path {
+    animation: launch 1.5s .23s cubic-bezier(.4,0,.22,1) backwards;
+  }
+  .contact-action[data-revealed=true] mask path { animation-name: trace }
+
+  /* Navigation, links and taps. */
+  .button, .filters button, .detail button, .menu { transition: scale .18s, transform .2s, background .2s, color .2s, border-color .2s }
+  :is(.button, .filters button, .detail button, .menu):active { scale: .95 }
+  .button svg, .text-link svg { transition: translate .3s var(--spring) }
+  :is(.primary, .project-links a):is(:hover, :focus-visible) svg { translate: 3px -3px }
+  .resume:is(:hover, :focus-visible) svg { translate: 0 3px }
+  footer .text-link:is(:hover, :focus-visible) svg { translate: 0 -4px }
+  .brand:hover svg, .outline:hover svg, .detail a:hover svg { animation: flutter .46s ease-in-out }
+  .socials a:is(:focus-visible, :hover) svg { animation: pop-icon .4s ease }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Let the foreground stickers and background dots move at different depths. */
+  .portrait, .project { --mx: 0; --my: 0 }
+  .portrait::before, .sketch, .sticker {
+    translate: calc(var(--mx) * var(--depth)) calc(var(--my) * var(--depth));
+    transition: translate .42s var(--ease-out), rotate .32s var(--spring), opacity .24s;
+    --depth: 7px;
+  }
+  .portrait::before { --depth: -9px }
+  .react { --depth: 17px }
+  .python { --depth: 13px }
+  .sticker:hover { rotate: 0deg }
+  .react:hover svg { transition: rotate 1s var(--ease-out); rotate: 120deg }
+  .python:hover svg:last-child { animation: flutter .45s }
+  .stack li svg, .skill-list svg {
+    transition: color .25s, rotate .38s var(--spring), scale .38s var(--spring);
+  }
+  .stack li:hover svg, .skill-list > div:hover svg { rotate: -10deg; scale: 1.16; color: var(--accent) }
+
+  /* Tilt the artwork only. Card copy and click targets stay steady. */
+  .preview { perspective: 800px }
+  .preview > * {
+    transform: rotateX(calc(var(--my) * -7deg)) rotateY(calc(var(--mx) * 9deg));
+    transition: transform .38s var(--ease-out), scale .4s var(--ease-out), rotate .4s var(--spring);
+  }
+  .preview .art { rotate: -9deg }
+  .project:is(:hover, :focus-within) .preview > * { scale: 1.06; rotate: 0deg }
+  .project:hover .art svg + svg { animation: pop-icon .48s .1s }
+  .filters button:hover { transform: translateY(-2px) }
+}
